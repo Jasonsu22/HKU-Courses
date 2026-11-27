@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Multi-hop Preview</title>
+<style>
+  :root{--g:#0F4337;--gold:#B5913F;--pale:#E8F0EC;--grey:#6B6B6B;--line:#C9CFCC;--red:#B4443A;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#d9dcdb;font-family:Arial,Helvetica,sans-serif;color:#222;padding:24px 0}
+  .label-out{width:960px;margin:0 auto 6px;font-size:12px;color:#555}
+  .slide{width:960px;height:540px;margin:0 auto 28px;background:#fff;position:relative;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .abs{position:absolute}
+  /* chrome */
+  .hdr{left:0;top:0;width:960px;height:70px;background:var(--g)}
+  .hdr img{position:absolute;left:14px;top:12px;height:46px}
+  .tabs{position:absolute;left:250px;top:0;right:0;height:70px;display:flex}
+  .tabs div{flex:1;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;border-left:1px solid rgba(255,255,255,.18)}
+  .tabs div.on{background:var(--gold)}
+  .title{left:40px;top:86px;width:880px;font-size:29px;font-weight:bold;color:var(--g)}
+  .rule{left:40px;top:134px;width:880px;height:1px;background:var(--line)}
+  .src{left:40px;top:500px;font-size:10px;color:var(--grey)}
+  .foot{left:0;top:522px;width:960px;height:18px;background:var(--gold)}
+  .pg{right:14px;top:524px;font-size:11px;color:#fff}
+  /* parts */
+  .lab{font-size:11px;font-weight:bold;letter-spacing:.06em;color:var(--gold);text-transform:uppercase}
+  .bottom{left:40px;top:448px;width:880px;font-size:21px;font-weight:bold;color:var(--g)}
+  .box{position:absolute;border-radius:6px;padding:14px 16px}
+  .dark{background:var(--g);color:#fff}
+  .pale{background:var(--pale);color:var(--g)}
+  .num{font-size:15px;font-weight:bold;color:var(--gold)}
+  .arrow{position:absolute;font-size:26px;color:var(--gold);font-weight:bold}
+  .big{font-size:20px;font-weight:bold;color:var(--g)}
+  .small{font-size:12px;color:var(--grey)}
+</style>
+</head>
+<body>
+
+<!-- ============ 1 ============ -->
+<div class="label-out">Slide 1 · Title</div>
+<div class="slide">
+  <div class="abs" style="left:0;top:0;width:520px;height:130px;background:var(--g)"></div>
+  <img class="abs" src="assets/hku-logo.jpg" style="left:40px;top:36px;height:58px">
+  <img class="abs" src="assets/hku-photo.jpg" style="left:520px;top:0;width:440px;height:130px;object-fit:cover">
+  <div class="abs" style="left:40px;top:150px;width:470px;font-size:29px;font-weight:bold;color:var(--gold);line-height:1.15">Closing the Multi&#8209;hop Recall Gap in Retrieval&#8209;Augmented Generation (RAG) with Lightweight Entity Bridging</div>
+  <div class="abs" style="left:40px;top:330px;font-size:20px;font-weight:bold;color:var(--g)">One retrieval step, two hops of evidence</div>
+  <div class="abs" style="left:40px;top:440px;font-size:13px;color:#333;letter-spacing:.04em">COMP7607 · GROUP A</div>
+  <div class="abs" style="left:40px;top:462px;font-size:13px;color:#333">Jason (Su Chuanzhou) · 3036837980</div>
+  <img class="abs" src="assets/robots/robot-title.png" style="left:510px;top:160px;width:430px;height:287px">
+  <div class="foot abs"></div>
+</div>
+
+<!-- ============ 2 ============ -->
+<div class="label-out">Slide 2 · Intro</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div class="on">Intro</div><div>Problem</div><div>Prior Work</div><div>Proposal</div><div>Review</div></div></div>
+  <div class="title abs">RAG answers from evidence, not from memory.</div>
+  <div class="rule abs"></div>
+
+  <div class="box pale" style="left:40px;top:180px;width:160px;height:90px"><div class="lab">Input</div><div class="big" style="font-size:18px;margin-top:8px">Question</div></div>
+  <div class="arrow" style="left:212px;top:205px">→</div>
+  <div class="box dark" style="left:245px;top:180px;width:200px;height:90px"><div class="lab">Step 1</div><div style="font-size:18px;font-weight:bold;margin-top:8px">Retriever</div><div style="font-size:12px;margin-top:4px;opacity:.85">top-k nearest chunks</div></div>
+  <div class="arrow" style="left:457px;top:205px">→</div>
+  <div class="box dark" style="left:490px;top:180px;width:200px;height:90px"><div class="lab">Step 2</div><div style="font-size:18px;font-weight:bold;margin-top:8px">Generator</div><div style="font-size:12px;margin-top:4px;opacity:.85">LLM reads the chunks</div></div>
+  <div class="arrow" style="left:702px;top:205px">→</div>
+  <div class="box pale" style="left:735px;top:180px;width:185px;height:90px"><div class="lab">Output</div><div class="big" style="font-size:18px;margin-top:8px">Answer + sources</div></div>
+
+  <div class="abs" style="left:40px;top:310px"><span class="num">01</span>&nbsp;&nbsp;<b style="font-size:17px;color:var(--g)">More factual: grounded in retrieved text, not parametric memory [1]</b></div>
+  <div class="abs" style="left:40px;top:350px"><span class="num">02</span>&nbsp;&nbsp;<b style="font-size:17px;color:var(--g)">Traceable: every answer points to its passage</b></div>
+  <div class="abs" style="left:40px;top:390px"><span class="num">03</span>&nbsp;&nbsp;<b style="font-size:17px;color:var(--g)">Dense-retrieval RAG is now the standard for knowledge QA [2]</b></div>
+  <div class="abs" style="left:40px;top:432px;width:880px;height:1px;background:var(--line)"></div>
+  <div class="bottom abs" style="top:446px">On single-hop questions, one retrieve-then-generate step works.</div>
+  <div class="src abs">[1] Lewis et al., NeurIPS 2020 · [2] Gao et al., arXiv:2312.10997</div>
+  <div class="foot abs"></div><div class="pg abs">2</div>
+</div>
+
+<!-- ============ 3 ============ -->
+<div class="label-out">Slide 3 · Intro</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div class="on">Intro</div><div>Problem</div><div>Prior Work</div><div>Proposal</div><div>Review</div></div></div>
+  <div class="title abs">Some questions need two hops.</div>
+  <div class="rule abs"></div>
+
+  <div class="abs lab" style="left:40px;top:150px">Single-hop · one paragraph is enough</div>
+  <div class="box pale" style="left:40px;top:168px;width:430px;height:42px;font-size:15px;font-weight:bold;padding:11px 16px">“Where was Christopher Nolan born?”</div>
+  <div class="abs lab" style="left:40px;top:224px">Multi-hop · needs two documents</div>
+  <div class="box pale" style="left:40px;top:242px;width:430px;height:42px;font-size:15px;font-weight:bold;padding:11px 16px">“Where was the director of <i>Inception</i> born?”</div>
+  <div class="box dark" style="left:40px;top:292px;width:430px;height:48px;font-size:14px;padding:7px 16px"><span class="lab">Hop 1</span><br><i>Inception</i> → directed by <b>Christopher Nolan</b></div>
+  <div class="box dark" style="left:40px;top:346px;width:430px;height:48px;font-size:14px;padding:7px 16px"><span class="lab">Hop 2</span><br><b>Christopher Nolan</b> → born in London</div>
+  <div class="abs small" style="left:40px;top:402px">Benchmarks built on this: HotpotQA [3], 2WikiMultiHopQA [4]</div>
+  <div class="abs" style="left:40px;top:420px;font-size:12px;color:var(--red);font-weight:bold">MultiHop-RAG [5]: current RAG is inadequate for multi-hop queries</div>
+  <img class="abs" src="assets/robots/robot-hops.png" style="left:490px;top:150px;width:430px;height:287px">
+
+  <div class="bottom abs">The evidence is spread across documents.</div>
+  <div class="src abs">[3] Yang et al., EMNLP 2018 · [4] Ho et al., COLING 2020 · [5] Tang &amp; Yang, arXiv:2401.15391 · example is illustrative</div>
+  <div class="foot abs"></div><div class="pg abs">3</div>
+</div>
+
+<!-- ============ 4 ============ -->
+<div class="label-out">Slide 4 · Problem</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Intro</div><div class="on">Problem</div><div>Prior Work</div><div>Proposal</div><div>Review</div></div></div>
+  <div class="title abs">Standard RAG makes two silent assumptions.</div>
+  <div class="rule abs"></div>
+
+  <div class="abs" style="left:40px;top:168px"><span class="num">01</span></div>
+  <div class="abs" style="left:90px;top:164px;font-size:21px;font-weight:bold;color:var(--g)">All evidence sits close to the question in embedding space.</div>
+  <div class="abs small" style="left:90px;top:196px">retrieve once, using the raw question</div>
+  <div class="abs" style="left:40px;top:240px"><span class="num">02</span></div>
+  <div class="abs" style="left:90px;top:236px;font-size:21px;font-weight:bold;color:var(--g)">All evidence fits inside a few top-k chunks.</div>
+  <div class="abs small" style="left:90px;top:268px">fixed-size chunks, small k [2]</div>
+
+  <div class="abs" style="left:40px;top:310px;width:880px;height:1px;background:var(--line)"></div>
+  <div class="abs lab" style="left:40px;top:326px">Multi-hop breaks both</div>
+  <div class="box pale" style="left:40px;top:350px;width:430px;height:76px;font-size:15px"><b>Facts are cut apart.</b><br>A fixed window splits related facts into separate chunks.</div>
+  <div class="box pale" style="left:490px;top:350px;width:430px;height:76px;font-size:15px"><b>The bridge entity is missing.</b><br>The name needed for hop 2 is not in the question.</div>
+  <div class="bottom abs">The question alone cannot point to hop 2.</div>
+  <div class="src abs">[2] Gao et al., arXiv:2312.10997</div>
+  <div class="foot abs"></div><div class="pg abs">4</div>
+</div>
+
+<!-- ============ 5 ============ -->
+<div class="label-out">Slide 5 · Problem</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Intro</div><div class="on">Problem</div><div>Prior Work</div><div>Proposal</div><div>Review</div></div></div>
+  <div class="title abs">The second hop is never retrieved.</div>
+  <div class="rule abs"></div>
+
+  <div class="abs lab" style="left:40px;top:156px">Embedding space</div>
+  <div class="abs" style="left:40px;top:176px;width:540px;height:256px;border:1px solid var(--line);border-radius:6px;background:#fafbfa"></div>
+  <div class="abs" style="left:66px;top:196px;width:290px;height:216px;border:2px dashed var(--gold);border-radius:50%"></div>
+  <div class="abs lab" style="left:166px;top:206px">top-k</div>
+  <div class="box dark" style="left:106px;top:240px;width:120px;height:40px;font-size:13px;font-weight:bold;padding:11px 12px">● Question</div>
+  <div class="box pale" style="left:106px;top:300px;width:220px;height:56px;font-size:12px"><i>Inception</i> (2010) … directed by Christopher Nolan <b style="color:var(--g)">✓</b></div>
+  <div class="box" style="left:376px;top:330px;width:190px;height:56px;font-size:12px;border:2px solid var(--red);color:#333;background:#fff">Nolan was born in Westminster, London <b style="color:var(--red)">✗</b></div>
+  <div class="abs small" style="left:386px;top:394px;color:var(--red)">too far from the question</div>
+
+  <img class="abs" src="assets/robots/robot-library.png" style="left:600px;top:150px;width:320px;height:213px">
+  <div class="abs" style="left:610px;top:372px;width:310px;font-size:15px;line-height:1.4;color:#222">The question has no <b>“Nolan”</b> in it yet, so Nolan's page stays out of reach.</div>
+
+  <div class="bottom abs">This is a recall gap, not a reasoning gap.</div>
+  <div class="src abs">[1] Lewis et al., NeurIPS 2020: one retrieval step, tuned for one-passage answers · schematic, not real embeddings</div>
+  <div class="foot abs"></div><div class="pg abs">5</div>
+</div>
+
+<!-- ============ 6 ============ -->
+<div class="label-out">Slide 6 · Prior Work</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Intro</div><div>Problem</div><div class="on">Prior Work</div><div>Proposal</div><div>Review</div></div></div>
+  <div class="title abs">Better fusion cannot fix missing evidence.</div>
+  <div class="rule abs"></div>
+
+  <div class="abs lab" style="left:40px;top:156px">Fusion-in-Decoder [6]</div>
+  <div class="box pale" style="left:40px;top:182px;width:180px;height:46px;font-size:14px;font-weight:bold">Passage 1 (hop 1)</div>
+  <div class="box pale" style="left:40px;top:238px;width:180px;height:46px;font-size:14px;font-weight:bold">Passage 2</div>
+  <div class="box pale" style="left:40px;top:294px;width:180px;height:46px;font-size:14px;font-weight:bold">Passage 3</div>
+  <div class="box" style="left:40px;top:350px;width:180px;height:46px;font-size:13px;font-weight:bold;border:2px dashed #aaa;color:#999">Hop 2: missing</div>
+  <div class="arrow" style="left:228px;top:268px">→</div>
+  <div class="box dark" style="left:258px;top:182px;width:150px;height:214px"><div class="lab">Encoder</div><div style="font-size:13px;margin-top:8px">reads each passage on its own</div></div>
+  <div class="arrow" style="left:416px;top:268px">→</div>
+  <div class="box dark" style="left:446px;top:182px;width:150px;height:214px"><div class="lab">Decoder</div><div style="font-size:13px;margin-top:8px">fuses all passages to write the answer</div></div>
+
+  <img class="abs" src="assets/robots/robot-cook.png" style="left:630px;top:146px;width:290px;height:193px">
+  <div class="abs" style="left:640px;top:346px;width:280px;font-size:14px;color:#222"><span class="lab">Fixes</span>&nbsp; combining many passages</div>
+  <div class="abs" style="left:640px;top:374px;width:280px;font-size:14px;color:#222"><span class="lab" style="color:var(--red)">Can't fix</span>&nbsp; a passage never recalled</div>
+
+  <div class="bottom abs">FiD fuses only what the first retrieval already found.</div>
+  <div class="src abs">[6] Izacard &amp; Grave, EACL 2021</div>
+  <div class="foot abs"></div><div class="pg abs">6</div>
+</div>
+
+<!-- ============ 7 ============ -->
+<div class="label-out">Slide 7 · Prior Work</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Intro</div><div>Problem</div><div class="on">Prior Work</div><div>Proposal</div><div>Review</div></div></div>
+  <div class="title abs">Iterative retrieval finds hop 2, but pays in time.</div>
+  <div class="rule abs"></div>
+
+  <div class="abs lab" style="left:40px;top:156px">IRCoT [7]: retrieve, reason, retrieve again</div>
+  <div class="box pale" style="left:40px;top:182px;width:150px;height:62px;font-size:14px;font-weight:bold">Question</div>
+  <div class="arrow" style="left:198px;top:194px">→</div>
+  <div class="box dark" style="left:230px;top:182px;width:160px;height:62px;font-size:13px"><span class="lab">Retrieve</span><br><b><i>Inception</i> page</b></div>
+  <div class="arrow" style="left:398px;top:194px">→</div>
+  <div class="box dark" style="left:430px;top:182px;width:190px;height:62px;font-size:13px"><span class="lab">Reason</span><br><b>“…directed by Nolan”</b></div>
+  <div class="box dark" style="left:430px;top:290px;width:190px;height:62px;font-size:13px"><span class="lab">Retrieve again</span><br><b>with “Nolan” in the query</b></div>
+  <div class="arrow" style="left:513px;top:248px">↓</div>
+  <div class="arrow" style="left:398px;top:302px">←</div>
+  <div class="box pale" style="left:230px;top:290px;width:160px;height:62px;font-size:14px;font-weight:bold"><span class="lab">Found</span><br>Nolan's page ✓</div>
+  <div class="abs small" style="left:40px;top:372px;width:580px">each reasoning step becomes the next search query</div>
+
+  <div class="box pale" style="left:660px;top:182px;width:260px;height:96px"><div class="lab">Gain</div><div style="font-size:30px;font-weight:bold;margin-top:4px">up to +21</div><div style="font-size:13px;color:#333">retrieval points on multi-hop benchmarks</div></div>
+  <div class="box dark" style="left:660px;top:290px;width:260px;height:96px"><div class="lab">Cost</div><div style="font-size:15px;font-weight:bold;margin-top:6px">one retrieval + one LLM call per step</div><div style="font-size:13px;margin-top:4px;opacity:.85">→ slower answers</div></div>
+
+  <div class="bottom abs">It reaches hop 2, but pays at query time.</div>
+  <div class="src abs">[7] Trivedi et al., ACL 2023 · gain as reported by the authors</div>
+  <div class="foot abs"></div><div class="pg abs">7</div>
+</div>
+
+<!-- ============ 8 ============ -->
+<div class="label-out">Slide 8 · Prior Work</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Intro</div><div>Problem</div><div class="on">Prior Work</div><div>Proposal</div><div>Review</div></div></div>
+  <div class="title abs">GraphRAG links the entities, but at a price.</div>
+  <div class="rule abs"></div>
+
+  <div class="box dark" style="left:40px;top:156px;width:880px;height:52px;font-size:15px;padding:16px"><span class="lab" style="margin-right:14px">GraphRAG [8]</span>graph-based RAG [9]: builds a knowledge graph + community summaries at index time.</div>
+
+  <div class="abs num" style="left:40px;top:244px">01</div>
+  <div class="abs" style="left:84px;top:240px;width:540px;font-size:19px;font-weight:bold;color:var(--g)">Computation and indexing time grow with the corpus.</div>
+  <div class="abs small" style="left:84px;top:268px">many LLM calls to build the graph offline, before any question</div>
+  <div class="abs num" style="left:40px;top:310px">02</div>
+  <div class="abs" style="left:84px;top:306px;width:540px;font-size:19px;font-weight:bold;color:var(--g)">LLM extraction errors become wrong edges.</div>
+  <div class="abs small" style="left:84px;top:334px">noisy or domain text → bad links → misleading retrieval</div>
+  <div class="abs num" style="left:40px;top:376px">03</div>
+  <div class="abs" style="left:84px;top:372px;width:540px;font-size:19px;font-weight:bold;color:var(--g)">Summaries blur the exact facts short chains need.</div>
+  <div class="abs small" style="left:84px;top:400px">made for corpus-level overview, not precise attributes</div>
+  <img class="abs" src="assets/robots/robot-web.png" style="left:640px;top:220px;width:280px;height:187px">
+
+  <div class="bottom abs" style="top:446px;font-size:18px">Independent test [10]: RAG wins on single-hop detail, GraphRAG on multi-hop. No clear winner.</div>
+  <div class="src abs">[8] Edge et al., 2024 · [9] Peng et al., ACM TOIS 2026 · [10] Han et al., arXiv:2502.11371</div>
+  <div class="foot abs"></div><div class="pg abs">8</div>
+</div>
+
+<!-- ============ 9 ============ -->
+<div class="label-out">Slide 9 · Proposal</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Intro</div><div>Problem</div><div>Prior Work</div><div class="on">Proposal</div><div>Review</div></div></div>
+  <div class="title abs">A middle path: bridge only what will be needed.</div>
+  <div class="rule abs"></div>
+
+  <div class="abs lab" style="left:40px;top:152px">Cheaper ↓ more linked</div>
+  <div class="box pale" style="left:40px;top:172px;width:520px;height:66px"><div class="lab">Standard RAG</div><div style="font-size:16px;font-weight:bold;margin-top:6px">Unlinked chunks <span style="font-weight:normal;font-size:13px;color:#333">· cheap, misses hop 2</span></div></div>
+  <div class="box" style="left:40px;top:248px;width:520px;height:76px;background:var(--gold);color:#fff"><div class="lab" style="color:#fff">This study</div><div style="font-size:18px;font-weight:bold;margin-top:6px">Lightweight entity bridges</div><div style="font-size:13px;margin-top:3px">link only cross-chunk entities likely needed at inference</div></div>
+  <div class="box dark" style="left:40px;top:334px;width:520px;height:66px"><div class="lab">GraphRAG</div><div style="font-size:16px;font-weight:bold;margin-top:6px">Full knowledge graph <span style="font-weight:normal;font-size:13px;opacity:.85">· linked, costly, error-prone</span></div></div>
+
+  <img class="abs" src="assets/robots/robot-bridge.png" style="left:590px;top:148px;width:330px;height:220px">
+  <div class="abs" style="left:600px;top:374px;width:320px;font-size:14px;line-height:1.4;color:#222">Example: store <b>Inception ↔ Christopher Nolan</b>, so Nolan's chunk comes back with hop 1.</div>
+
+  <div class="bottom abs">Pay for links only where questions will cross chunks.</div>
+  <div class="src abs">Proposed design · details in the written report</div>
+  <div class="foot abs"></div><div class="pg abs">9</div>
+</div>
+
+<!-- ============ 10 ============ -->
+<div class="label-out">Slide 10 · Proposal</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Intro</div><div>Problem</div><div>Prior Work</div><div class="on">Proposal</div><div>Review</div></div></div>
+  <div class="title abs">Three research questions guide the test.</div>
+  <div class="rule abs"></div>
+  <div class="abs" style="left:40px;top:150px;font-size:14px;color:#333"><span class="lab">Data</span>&nbsp; HotpotQA [3] · 2WikiMultiHopQA [4] &nbsp;&nbsp;&nbsp;<span class="lab">Compare with</span>&nbsp; standard RAG · GraphRAG</div>
+
+  <div class="box pale" style="left:40px;top:182px;width:280px;height:230px"><div class="lab">RQ1 · Recall</div><div style="font-size:17px;font-weight:bold;margin-top:12px;line-height:1.35">How much does entity bridging improve second-hop recall over single-step RAG?</div></div>
+  <div class="box dark" style="left:340px;top:182px;width:280px;height:230px"><div class="lab">RQ2 · Cost</div><div style="font-size:17px;font-weight:bold;margin-top:12px;line-height:1.35">How do its indexing time and query cost compare with standard RAG and GraphRAG?</div></div>
+  <div class="box pale" style="left:640px;top:182px;width:280px;height:230px"><div class="lab">RQ3 · Accuracy</div><div style="font-size:17px;font-weight:bold;margin-top:12px;line-height:1.35">Does better second-hop recall lead to more accurate answers on multi-hop questions?</div></div>
+
+  <div class="bottom abs" style="top:440px">Goal: higher second-hop recall, at close to standard RAG cost.</div>
+  <div class="src abs">[3] Yang et al., 2018 · [4] Ho et al., 2020</div>
+  <div class="foot abs"></div><div class="pg abs">10</div>
+</div>
+
+<!-- ============ 11 ============ -->
+<div class="label-out">Slide 11 · Review</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Intro</div><div>Problem</div><div>Prior Work</div><div>Proposal</div><div class="on">Review</div></div></div>
+  <div class="title abs" style="font-size:26px">One retrieval step cannot find what the question does not name.</div>
+  <div class="rule abs"></div>
+
+  <div class="abs" style="left:40px;top:166px;width:560px;font-size:17px;line-height:1.4"><span class="num">01</span>&nbsp;&nbsp;<b style="color:var(--g)">Problem:</b> single-step top-k retrieval misses the hop-2 passage.</div>
+  <div class="abs" style="left:40px;top:226px;width:560px;font-size:17px;line-height:1.4"><span class="num">02</span>&nbsp;&nbsp;<b style="color:var(--g)">Prior work:</b> FiD can't add missing evidence; IRCoT and GraphRAG pay in time and computation.</div>
+  <div class="abs" style="left:40px;top:310px;width:560px;font-size:17px;line-height:1.4"><span class="num">03</span>&nbsp;&nbsp;<b style="color:var(--g)">Our idea:</b> bridge only the cross-chunk entities that will be needed.</div>
+  <img class="abs" src="assets/robots/robot-wave.png" style="left:620px;top:170px;width:300px;height:200px">
+  <div class="abs" style="left:40px;top:446px;font-size:24px;font-weight:bold;color:var(--gold)">Thank you · Questions?</div>
+  <div class="foot abs"></div><div class="pg abs">11</div>
+</div>
+
+<!-- ============ 12 ============ -->
+<div class="label-out">Slide 12 · References</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Intro</div><div>Problem</div><div>Prior Work</div><div>Proposal</div><div class="on">Review</div></div></div>
+  <div class="title abs">References</div>
+  <div class="rule abs"></div>
+  <div class="abs" style="left:40px;top:150px;width:880px;font-size:11px;line-height:1.5;color:#333">
+    [1] P. Lewis et al., “Retrieval-augmented generation for knowledge-intensive NLP tasks,” in Proc. NeurIPS, 2020, pp. 9459–9474, doi: 10.48550/arXiv.2005.11401.<br>
+    [2] Y. Gao et al., “Retrieval-augmented generation for large language models: A survey,” 2023, arXiv:2312.10997, doi: 10.48550/arXiv.2312.10997.<br>
+    [3] Z. Yang et al., “HotpotQA: A dataset for diverse, explainable multi-hop question answering,” in Proc. EMNLP, 2018, pp. 2369–2380, doi: 10.18653/v1/D18-1259.<br>
+    [4] X. Ho, A.-K. D. Nguyen, S. Sugawara, and A. Aizawa, “Constructing a multi-hop QA dataset for comprehensive evaluation of reasoning steps,” in Proc. COLING, 2020, pp. 6609–6625, doi: 10.18653/v1/2020.coling-main.580.<br>
+    [5] Y. Tang and Y. Yang, “MultiHop-RAG: Benchmarking retrieval-augmented generation for multi-hop queries,” 2024, arXiv:2401.15391, doi: 10.48550/arXiv.2401.15391.<br>
+    [6] G. Izacard and E. Grave, “Leveraging passage retrieval with generative models for open domain question answering,” in Proc. EACL, 2021, pp. 874–880, doi: 10.18653/v1/2021.eacl-main.74.<br>
+    [7] H. Trivedi, N. Balasubramanian, T. Khot, and A. Sabharwal, “Interleaving retrieval with chain-of-thought reasoning for knowledge-intensive multi-step questions,” in Proc. ACL, 2023, pp. 10014–10037, doi: 10.18653/v1/2023.acl-long.557.<br>
+    [8] D. Edge et al., “From local to global: A graph RAG approach to query-focused summarization,” 2024, arXiv:2404.16130, doi: 10.48550/arXiv.2404.16130.<br>
+    [9] B. Peng et al., “Graph retrieval-augmented generation: A survey,” ACM Trans. Inf. Syst., vol. 44, no. 2, pp. 1–52, Feb. 2026, doi: 10.1145/3777378.<br>
+    [10] H. Han et al., “RAG vs. GraphRAG: A systematic evaluation and key insights,” 2025, arXiv:2502.11371, doi: 10.48550/arXiv.2502.11371.
+  </div>
+  <div class="foot abs"></div><div class="pg abs">12</div>
+</div>
+
+</body>
+</html>

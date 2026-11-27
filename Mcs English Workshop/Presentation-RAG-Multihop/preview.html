@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Multi-hop Preview</title>
+<style>
+  :root{--g:#0F4337;--gold:#B5913F;--pale:#E8F0EC;--grey:#6B6B6B;--line:#C9CFCC;--red:#B4443A;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#d9dcdb;font-family:Arial,Helvetica,sans-serif;color:#222;padding:24px 0}
+  .label-out{width:960px;margin:0 auto 6px;font-size:12px;color:#555}
+  .slide{width:960px;height:540px;margin:0 auto 28px;background:#fff;position:relative;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .abs{position:absolute}
+  .hdr{left:0;top:0;width:960px;height:70px;background:var(--g)}
+  .hdr img{position:absolute;left:14px;top:12px;height:46px}
+  .tabs{position:absolute;left:250px;top:0;right:0;height:70px;display:flex}
+  .tabs div{flex:1;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;border-left:1px solid rgba(255,255,255,.18)}
+  .tabs div.on{background:var(--gold)}
+  .title{left:40px;top:86px;width:880px;font-size:29px;font-weight:bold;color:var(--g)}
+  .rule{left:40px;top:134px;width:880px;height:1px;background:var(--line)}
+  .src{left:40px;top:500px;font-size:10px;color:var(--grey)}
+  .foot{left:0;top:522px;width:960px;height:18px;background:var(--gold)}
+  .pg{right:14px;top:524px;font-size:11px;color:#fff}
+  .lab{font-size:11px;font-weight:bold;letter-spacing:.06em;color:var(--gold);text-transform:uppercase}
+  .box{position:absolute;border-radius:6px;padding:12px 14px}
+  .dark{background:var(--g);color:#fff}
+  .pale{background:var(--pale);color:var(--g)}
+  .gap{position:absolute;border:2px solid var(--red);border-radius:6px;background:#fff;color:var(--red);font-size:13px;font-weight:bold;padding:9px 12px;line-height:1.35}
+  .arrow{position:absolute;font-size:24px;color:var(--gold);font-weight:bold}
+  .small{font-size:12px;color:var(--grey)}
+  .dot{position:absolute;width:16px;height:16px;border-radius:50%}
+</style>
+</head>
+<body>
+
+<!-- ============ 1 · Title + hook ============ -->
+<div class="label-out">Slide 1 · Title and hook · 0:20</div>
+<div class="slide">
+  <div class="abs" style="left:0;top:0;width:520px;height:130px;background:var(--g)"></div>
+  <img class="abs" src="assets/hku-logo.jpg" style="left:40px;top:36px;height:58px">
+  <img class="abs" src="assets/hku-photo.jpg" style="left:520px;top:0;width:440px;height:130px;object-fit:cover">
+  <div class="abs" style="left:40px;top:156px;width:465px;font-size:32px;font-weight:bold;color:var(--gold);line-height:1.15">Why Retrieval&#8209;Augmented Generation (RAG) Fails at Multi&#8209;hop Reasoning</div>
+  <div class="abs" style="left:40px;top:284px;font-size:18px;font-weight:bold;color:var(--g)">One retrieval step, two hops of evidence</div>
+  <div class="abs lab" style="left:40px;top:330px">Think about it</div>
+  <div class="box pale" style="left:40px;top:350px;width:440px;height:52px;font-size:19px;font-weight:bold;padding:14px 16px">“Where was the director of <i>Inception</i> born?”</div>
+  <div class="abs" style="left:40px;top:440px;font-size:13px;color:#333;letter-spacing:.04em">COMP7607 · GROUP A</div>
+  <div class="abs" style="left:40px;top:462px;font-size:13px;color:#333">Jason (Su Chuanzhou) · 3036837980</div>
+  <img class="abs" src="assets/robots/robot-title.png" style="left:510px;top:160px;width:430px;height:287px">
+  <div class="foot abs"></div><div class="pg abs">1</div>
+</div>
+
+<!-- ============ 2 · Problem ============ -->
+<div class="label-out">Slide 2 · Problem · 0:45</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div class="on">Problem</div><div>Literature</div><div>Gap</div><div>Proposal</div></div></div>
+  <div class="title abs">One retrieval step never finds the second hop.</div>
+  <div class="rule abs"></div>
+
+  <div class="abs lab" style="left:40px;top:152px">Embedding space · one retrieval step</div>
+  <div class="abs" style="left:40px;top:172px;width:540px;height:262px;border:1px solid var(--line);border-radius:6px;background:#fafbfa"></div>
+  <div class="abs" style="left:56px;top:182px;font-size:14px;font-weight:bold;color:var(--g)">Q: “Where was the director of <i>Inception</i> born?”</div>
+  <div class="abs" style="left:62px;top:206px;width:300px;height:220px;border:2px dashed var(--gold);border-radius:50%"></div>
+  <div class="abs lab" style="left:184px;top:216px">top-k</div>
+  <div class="box dark" style="left:110px;top:244px;width:130px;height:40px;font-size:14px;font-weight:bold;padding:11px 12px">● Question</div>
+  <div class="box pale" style="left:110px;top:302px;width:220px;height:58px;font-size:13px;padding:10px 12px"><i>Inception</i> (2010) … directed by Christopher Nolan <b>✓</b></div>
+  <div class="box" style="left:372px;top:326px;width:196px;height:58px;font-size:13px;padding:10px 12px;border:2px solid var(--red);color:#333;background:#fff"><b style="color:var(--red)">✗</b> Nolan was born in Westminster, London</div>
+  <div class="abs small" style="left:374px;top:392px;color:var(--red)">too far from the question</div>
+
+  <div class="abs lab" style="left:610px;top:152px">It hides two questions</div>
+  <div class="box dark" style="left:610px;top:172px;width:310px;height:74px;font-size:14px;line-height:1.35;padding:9px 14px"><span class="lab">Q1 · retrieved ✓</span><br><b>Who directed <i>Inception</i>?</b><br>→ Christopher Nolan</div>
+  <div class="arrow" style="left:752px;top:246px">↓</div>
+  <div class="box" style="left:610px;top:280px;width:310px;height:74px;font-size:14px;line-height:1.35;padding:8px 13px;border:2px solid var(--red);background:#fff;color:#333"><span class="lab" style="color:var(--red)">Q2 · never retrieved ✗</span><br><b>Where was Nolan born?</b><br>→ London</div>
+  <div class="abs" style="left:610px;top:366px;width:310px;font-size:15px;line-height:1.4;color:var(--g)"><b>“Nolan” is not in the question</b>, so the search cannot reach his page.</div>
+
+  <div class="abs lab" style="left:40px;top:458px">Outline</div>
+  <div class="box" style="left:110px;top:452px;width:110px;height:26px;padding:5px 10px;font-size:12px;font-weight:bold;background:var(--gold);color:#fff">1 · Problem</div>
+  <div class="box pale" style="left:230px;top:452px;width:110px;height:26px;padding:5px 10px;font-size:12px;font-weight:bold">2 · Literature</div>
+  <div class="box pale" style="left:350px;top:452px;width:110px;height:26px;padding:5px 10px;font-size:12px;font-weight:bold">3 · Gap</div>
+  <div class="box pale" style="left:470px;top:452px;width:110px;height:26px;padding:5px 10px;font-size:12px;font-weight:bold">4 · Proposal</div>
+  <div class="src abs">[1] Lewis et al., 2020 · [3] Yang et al., 2018 · [5] Tang &amp; Yang, 2024 · schematic, not real embeddings</div>
+  <div class="foot abs"></div><div class="pg abs">2</div>
+</div>
+
+<!-- ============ 3 · FiD ============ -->
+<div class="label-out">Slide 3 · Literature 1: FiD · 0:30</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Problem</div><div class="on">Literature</div><div>Gap</div><div>Proposal</div></div></div>
+  <div class="title abs">Better fusion cannot add a missing passage.</div>
+  <div class="rule abs"></div>
+  <div class="abs lab" style="left:40px;top:152px">Izacard &amp; Grave [6] · how it works</div>
+  <div class="abs" style="left:40px;top:172px;width:550px;height:252px;border:1px solid var(--line);border-radius:6px;background:#fafbfa"></div>
+  <div class="box pale" style="left:60px;top:190px;width:130px;height:40px;font-size:14px;font-weight:bold;padding:11px 14px">Passage 1</div>
+  <div class="box pale" style="left:60px;top:240px;width:130px;height:40px;font-size:14px;font-weight:bold;padding:11px 14px">Passage 2</div>
+  <div class="box pale" style="left:60px;top:290px;width:130px;height:40px;font-size:14px;font-weight:bold;padding:11px 14px">Passage 3</div>
+  <div class="box" style="left:60px;top:340px;width:130px;height:40px;font-size:14px;font-weight:bold;padding:10px 11px;border:2px dashed #aaa;color:#999;background:#fff;font-size:13px">Hop-2 passage ?</div>
+  <div class="arrow" style="left:200px;top:266px">→</div>
+  <div class="box dark" style="left:232px;top:190px;width:130px;height:190px;font-size:14px;line-height:1.4;padding:14px 14px"><span class="lab">Encoder</span><br>reads each passage on its own</div>
+  <div class="arrow" style="left:372px;top:266px">→</div>
+  <div class="box dark" style="left:404px;top:190px;width:166px;height:190px;font-size:14px;line-height:1.4;padding:14px 14px"><span class="lab">Decoder</span><br>fuses all passages to write the answer</div>
+  <div class="abs small" style="left:60px;top:394px">a passage that retrieval missed never enters the model</div>
+  <div class="abs lab" style="left:620px;top:152px">What they found</div>
+  <div class="box pale" style="left:620px;top:172px;width:300px;height:118px;font-size:15px;line-height:1.45;padding:14px 16px">Reading <b>more retrieved passages together</b> improved open-domain QA accuracy.</div>
+  <div class="gap" style="left:620px;top:306px;width:300px;height:118px;font-size:15px;padding:12px 16px"><span class="lab" style="color:var(--red)">Gap</span><br>Depends on retrieval: a <b>hop-2 passage never retrieved</b> cannot be fused.</div>
+
+  <div class="src abs">[6] Izacard &amp; Grave, EACL 2021</div>
+  <div class="foot abs"></div><div class="pg abs">3</div>
+</div>
+
+<!-- ============ 4 · IRCoT ============ -->
+<div class="label-out">Slide 4 · Literature 2: IRCoT · 0:35</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Problem</div><div class="on">Literature</div><div>Gap</div><div>Proposal</div></div></div>
+  <div class="title abs">Iterative retrieval reaches hop 2, but slows every query.</div>
+  <div class="rule abs"></div>
+  <div class="abs lab" style="left:40px;top:152px">Trivedi et al. [7] · IRCoT</div>
+  <div class="abs" style="left:40px;top:172px;width:550px;height:252px;border:1px solid var(--line);border-radius:6px;background:#fafbfa"></div>
+  <div class="box pale" style="left:60px;top:194px;width:120px;height:44px;font-size:14px;font-weight:bold;padding:13px 14px">Question</div>
+  <div class="arrow" style="left:188px;top:198px">→</div>
+  <div class="box dark" style="left:220px;top:194px;width:150px;height:44px;font-size:14px;line-height:1.3;padding:7px 14px"><b>Retrieve</b><br><span style="font-size:12px;opacity:.85"><i>Inception</i> page</span></div>
+  <div class="arrow" style="left:378px;top:198px">→</div>
+  <div class="box dark" style="left:410px;top:194px;width:160px;height:44px;font-size:14px;line-height:1.3;padding:7px 14px"><b>Reason</b><br><span style="font-size:12px;opacity:.85">“…directed by Nolan”</span></div>
+  <div class="arrow" style="left:482px;top:244px">↓</div>
+  <div class="box dark" style="left:370px;top:282px;width:200px;height:44px;font-size:14px;line-height:1.3;padding:7px 14px"><b>Retrieve again</b><br><span style="font-size:12px;opacity:.85">query now has “Nolan”</span></div>
+  <div class="arrow" style="left:330px;top:286px">←</div>
+  <div class="box pale" style="left:150px;top:282px;width:170px;height:44px;font-size:14px;font-weight:bold;padding:13px 14px">Nolan’s page ✓</div>
+  <div class="abs" style="left:60px;top:350px;width:510px;font-size:14px;line-height:1.4;color:var(--g)"><b>Each reasoning step becomes the next search query</b>, repeated until the answer is found.</div>
+  <div class="abs lab" style="left:620px;top:152px">What they found</div>
+  <div class="box pale" style="left:620px;top:172px;width:300px;height:118px;font-size:15px;line-height:1.45;padding:14px 16px">Retrieval improved by <b>up to 21 points</b> on multi-hop QA benchmarks (as reported).</div>
+  <div class="gap" style="left:620px;top:306px;width:300px;height:118px;font-size:15px;padding:12px 16px"><span class="lab" style="color:var(--red)">Gap</span><br><b>One retrieval + one LLM call per step</b>: slower and costlier answers.</div>
+
+  <div class="src abs">[7] Trivedi et al., ACL 2023</div>
+  <div class="foot abs"></div><div class="pg abs">4</div>
+</div>
+
+<!-- ============ 5 · GraphRAG ============ -->
+<div class="label-out">Slide 5 · Literature 3: GraphRAG · 0:40</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Problem</div><div class="on">Literature</div><div>Gap</div><div>Proposal</div></div></div>
+  <div class="title abs">GraphRAG links entities, but at a high indexing cost.</div>
+  <div class="rule abs"></div>
+  <div class="abs lab" style="left:40px;top:152px">Edge et al. [8] · survey: Peng et al. [9]</div>
+  <div class="abs" style="left:40px;top:172px;width:550px;height:180px;border:1px solid var(--line);border-radius:6px;background:#fafbfa"></div>
+  <div class="box pale" style="left:60px;top:192px;width:120px;height:56px;font-size:14px;font-weight:bold;line-height:1.3;padding:10px 14px">Whole corpus</div>
+  <div class="arrow" style="left:188px;top:202px">→</div>
+  <div class="box dark" style="left:220px;top:192px;width:130px;height:56px;font-size:13px;line-height:1.3;padding:9px 12px"><b>LLM extracts</b><br>entities + links</div>
+  <div class="arrow" style="left:358px;top:202px">→</div>
+  <div class="abs" style="left:410px;top:202px;width:140px;height:2px;background:var(--g)"></div>
+  <div class="abs" style="left:410px;top:240px;width:140px;height:2px;background:var(--g)"></div>
+  <div class="abs" style="left:410px;top:202px;width:2px;height:40px;background:var(--g)"></div>
+  <div class="abs" style="left:480px;top:202px;width:2px;height:40px;background:var(--g)"></div>
+  <div class="abs" style="left:550px;top:202px;width:2px;height:40px;background:var(--g)"></div>
+  <div class="dot" style="left:402px;top:195px;background:var(--g)"></div>
+  <div class="dot" style="left:472px;top:195px;background:var(--gold)"></div>
+  <div class="dot" style="left:542px;top:195px;background:var(--g)"></div>
+  <div class="dot" style="left:402px;top:233px;background:var(--gold)"></div>
+  <div class="dot" style="left:472px;top:233px;background:var(--g)"></div>
+  <div class="dot" style="left:542px;top:233px;background:var(--g)"></div>
+  <div class="abs small" style="left:404px;top:262px">knowledge graph + summaries</div>
+  <div class="abs" style="left:60px;top:296px;width:510px;font-size:14px;line-height:1.4;color:var(--g)">All built <b>before any question</b> is asked, for every document.</div>
+  <div class="box" style="left:40px;top:366px;width:550px;height:58px;background:#fbf6ea;border:1px solid #e6d6ad;font-size:14px;line-height:1.4;padding:9px 16px;color:#333"><span class="lab">Independent test · Han et al. [10]</span><br>RAG wins on single-hop detail, GraphRAG on multi-hop: <b>no clear winner</b>.</div>
+  <div class="abs lab" style="left:620px;top:152px">What they found</div>
+  <div class="box pale" style="left:620px;top:172px;width:300px;height:118px;font-size:15px;line-height:1.45;padding:14px 16px">Linking entities across documents <b>improved answers to corpus-wide questions</b>.</div>
+  <div class="gap" style="left:620px;top:306px;width:300px;height:118px;font-size:15px;padding:12px 16px"><span class="lab" style="color:var(--red)">Gap</span><br><b>Indexing time and cost grow with the corpus</b>; summaries may blur exact facts.</div>
+
+  <div class="src abs">[8] Edge et al., 2024 · [9] Peng et al., ACM TOIS 2026 · [10] Han et al., 2025</div>
+  <div class="foot abs"></div><div class="pg abs">5</div>
+</div>
+
+<!-- ============ 6 · Gap ============ -->
+<div class="label-out">Slide 6 · Research gap · 0:25</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Problem</div><div>Literature</div><div class="on">Gap</div><div>Proposal</div></div></div>
+  <div class="title abs">The literature leaves a gap: hop-2 recall at low cost.</div>
+  <div class="rule abs"></div>
+  <div class="abs lab" style="left:60px;top:152px">Hop-2 recall ↑</div>
+  <div class="abs" style="left:100px;top:174px;width:2px;height:276px;background:var(--g)"></div>
+  <div class="abs" style="left:100px;top:448px;width:520px;height:2px;background:var(--g)"></div>
+  <div class="abs lab" style="left:430px;top:458px">Cost (query + indexing) →</div>
+  <div class="abs" style="left:360px;top:180px;width:1px;height:266px;background:var(--line)"></div>
+  <div class="abs" style="left:104px;top:312px;width:512px;height:1px;background:var(--line)"></div>
+  <div class="box" style="left:118px;top:186px;width:226px;height:110px;border:2px dashed var(--gold);background:#fbf6ea;padding:16px 16px"><span class="lab">The gap</span><br><b style="font-size:20px;color:var(--g)">★ Empty corner</b><br><span style="font-size:13px;color:#333">high recall, low cost</span></div>
+  <div class="dot" style="left:150px;top:400px;background:var(--grey)"></div>
+  <div class="abs" style="left:172px;top:399px;font-size:14px;font-weight:bold;color:#333">Standard RAG [1]</div>
+  <div class="dot" style="left:250px;top:362px;background:var(--grey)"></div>
+  <div class="abs" style="left:272px;top:361px;font-size:14px;font-weight:bold;color:#333">FiD [6]</div>
+  <div class="dot" style="left:450px;top:224px;background:var(--g)"></div>
+  <div class="abs" style="left:472px;top:223px;font-size:14px;font-weight:bold;color:var(--g)">IRCoT [7]</div>
+  <div class="dot" style="left:540px;top:252px;background:var(--g)"></div>
+  <div class="abs" style="left:500px;top:272px;font-size:14px;font-weight:bold;color:var(--g)">GraphRAG [8]</div>
+  <div class="abs lab" style="left:660px;top:152px">Summary of the gaps</div>
+  <div class="box pale" style="left:660px;top:172px;width:260px;height:56px;font-size:14px;line-height:1.35;padding:9px 14px"><b>FiD</b><br>misses hop 2</div>
+  <div class="box pale" style="left:660px;top:238px;width:260px;height:56px;font-size:14px;line-height:1.35;padding:9px 14px"><b>IRCoT</b><br>finds hop 2, slow queries</div>
+  <div class="box pale" style="left:660px;top:304px;width:260px;height:56px;font-size:14px;line-height:1.35;padding:9px 14px"><b>GraphRAG</b><br>finds hop 2, costly index</div>
+  <div class="abs small" style="left:660px;top:376px;width:260px;line-height:1.4">Positions are qualitative, summarising the cited studies.</div>
+  <div class="src abs">[1] Lewis et al., 2020 · [6] Izacard &amp; Grave, 2021 · [7] Trivedi et al., 2023 · [8] Edge et al., 2024</div>
+  <div class="foot abs"></div><div class="pg abs">6</div>
+</div>
+
+<!-- ============ 7 · Proposed study ============ -->
+<div class="label-out">Slide 7 · Proposed study (plan) · 0:40</div>
+<div class="slide">
+  <div class="hdr abs"><img src="assets/hku-logo.jpg"><div class="tabs"><div>Problem</div><div>Literature</div><div>Gap</div><div class="on">Proposal</div></div></div>
+  <div class="title abs">This study proposes lightweight entity bridging.</div>
+  <div class="rule abs"></div>
+  <div class="abs lab" style="left:40px;top:152px">Aim · planned, not yet tested</div>
+  <div class="box pale" style="left:40px;top:172px;width:180px;height:56px;font-size:13px;line-height:1.35;padding:9px 12px"><b>Chunk A</b><br><i>Inception</i> … Nolan</div>
+  <div class="abs" style="left:228px;top:197px;width:80px;height:6px;background:var(--gold);border-radius:3px"></div>
+  <div class="abs" style="left:236px;top:208px;font-size:12px;font-weight:bold;color:var(--gold)">“Nolan”</div>
+  <div class="box pale" style="left:316px;top:172px;width:180px;height:56px;font-size:13px;line-height:1.35;padding:9px 12px"><b>Chunk B</b><br>Nolan … London</div>
+  <div class="abs" style="left:40px;top:240px;width:456px;font-size:14px;line-height:1.45;color:var(--g)">Pre-link only chunks that share a needed entity, so <b>one retrieval may return both hops</b>.</div>
+  <div class="abs lab" style="left:40px;top:306px">Data · comparison</div>
+  <div class="abs" style="left:40px;top:326px;width:456px;font-size:14px;line-height:1.5;color:#333">HotpotQA [3] · 2WikiMultiHopQA [4]<br>vs. standard RAG and GraphRAG</div>
+  <div class="box dark" style="left:520px;top:152px;width:400px;height:84px;font-size:14px;line-height:1.4;padding:11px 16px"><span class="lab">RQ1 · Recall</span><br>To what extent does entity bridging improve second-hop recall over standard RAG?</div>
+  <div class="box dark" style="left:520px;top:244px;width:400px;height:102px;font-size:14px;line-height:1.4;padding:11px 16px"><span class="lab">RQ2 · Cost</span><br>How do the indexing time and query cost of entity bridging compare with those of standard RAG and GraphRAG?</div>
+  <div class="box dark" style="left:520px;top:354px;width:400px;height:84px;font-size:14px;line-height:1.4;padding:11px 16px"><span class="lab">RQ3 · Accuracy</span><br>Does higher second-hop recall lead to more accurate answers on multi-hop questions?</div>
+  <div class="src abs">[3] Yang et al., 2018 · [4] Ho et al., 2020 · proposed design from the written review</div>
+  <div class="foot abs"></div><div class="pg abs">7</div>
+</div>
+
+<!-- ============ 8 · Q&A ============ -->
+<div class="label-out">Slide 8 · Takeaway and Q&amp;A · 0:10 + 1:00</div>
+<div class="slide">
+  <div class="abs" style="left:0;top:0;width:520px;height:130px;background:var(--g)"></div>
+  <img class="abs" src="assets/hku-logo.jpg" style="left:40px;top:36px;height:58px">
+  <img class="abs" src="assets/hku-photo.jpg" style="left:520px;top:0;width:440px;height:130px;object-fit:cover">
+  <div class="abs" style="left:40px;top:170px;font-size:46px;font-weight:bold;color:var(--gold)">Thank you</div>
+  <div class="abs" style="left:40px;top:232px;font-size:34px;font-weight:bold;color:var(--g)">Questions?</div>
+  <div class="abs lab" style="left:40px;top:316px">One thing to remember</div>
+  <div class="box pale" style="left:40px;top:336px;width:440px;height:84px;font-size:17px;font-weight:bold;line-height:1.35;padding:10px 16px">Current methods trade hop-2 recall for cost; a cheap way to find the second hop is still missing.</div>
+  <div class="abs" style="left:40px;top:448px;font-size:13px;color:#333">Jason (Su Chuanzhou) · 3036837980</div>
+  <img class="abs" src="assets/robots/robot-wave.png" style="left:510px;top:160px;width:430px;height:287px">
+  <div class="src abs" style="width:880px">[1] Lewis 2020 · [2] Gao 2023 · [3] Yang 2018 · [4] Ho 2020 · [5] Tang 2024 · [6] Izacard 2021 · [7] Trivedi 2023 · [8] Edge 2024 · [9] Peng 2026 · [10] Han 2025 · full list in the written review</div>
+  <div class="foot abs"></div><div class="pg abs">8</div>
+</div>
+
+</body>
+</html>
