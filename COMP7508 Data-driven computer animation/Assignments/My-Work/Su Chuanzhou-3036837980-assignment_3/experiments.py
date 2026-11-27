@@ -1,7 +1,7 @@
 """Checks and parameter sweeps for the Assignment 3 report.
 
 Run from this folder:  .venv/bin/python experiments.py
-Writes report/figures/*.png and report/stats.json. cloth_pbd.py is only imported.
+Writes output/figures/*.png and output/stats.json. cloth_pbd.py is only imported.
 """
 
 import json
@@ -23,7 +23,7 @@ from cloth_pbd import ClothSimulator, make_grid, project_edges
 from cloth_pbd_bonus import DEFAULT_SPHERE, BonusClothSimulator, render_with_sphere
 
 HERE = Path(__file__).resolve().parent
-FIG = HERE / "report" / "figures"
+FIG = HERE / "output" / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
 
 # Same plot style as the Assignment 2 report.
@@ -308,8 +308,8 @@ def main():
     plt.imsave(FIG / "sphere_snapshots.png", strip)
     print("sphere", stats["sphere"])
 
-    (HERE / "report" / "stats.json").write_text(json.dumps(stats, indent=2))
-    print("wrote", HERE / "report" / "stats.json")
+    (HERE / "output" / "stats.json").write_text(json.dumps(stats, indent=2))
+    print("wrote", HERE / "output" / "stats.json")
 
 
 if __name__ == "__main__":

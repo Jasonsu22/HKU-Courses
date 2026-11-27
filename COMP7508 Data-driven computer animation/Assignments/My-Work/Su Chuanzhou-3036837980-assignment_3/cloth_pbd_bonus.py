@@ -240,7 +240,7 @@ def main():
     parser.add_argument("--strain-min", type=float, default=0.9)
     parser.add_argument("--strain-max", type=float, default=1.05)
     parser.add_argument("--no-strain-limit", action="store_true")
-    parser.add_argument("--video", type=Path, default=Path("cloth_bonus.mp4"))
+    parser.add_argument("--video", type=Path, default=Path("output/videos/cloth_bonus_sphere.mp4"))
     args = parser.parse_args()
 
     sphere = None if args.no_sphere else DEFAULT_SPHERE
