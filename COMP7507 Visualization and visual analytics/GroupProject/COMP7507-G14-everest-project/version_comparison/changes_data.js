@@ -3,6 +3,7 @@ window.CHANGES = [
   // ---------------------------------------------------- page 1
   { view: "history", type: "NEW", title: "Hypothesis cards", after: "#m1-findings", note: "H1–H3 state a claim, a verdict and the numbers. \"Show the evidence\" sets the charts for you." },
   { view: "history", type: "UPGRADED", title: "Annual chart is now a timeline brush", before: "#m1-annual", after: "#m1-card-annual", note: "Drag a period and every chart follows. Time axis fixed: years with no records used to be squeezed out.", beforeNote: "Period buttons only changed this one chart, and missing years were squeezed out of the axis." },
+  { view: "history", type: "NEW", title: "Historical events explorer", after: "#m1-card-events", note: "Five cited events (first ascent to 2020). Selecting one zooms the timeline and compares fixed before, during and after windows." },
   { view: "history", type: "NEW", title: "Seasons over time", after: "#m1-card-season", note: "Stacked graph, count or share, showing which season drove growth." },
   { view: "history", type: "UPGRADED", title: "Season × decade heat map", before: "#m1-heat", after: "#m1-card-heat", note: "Stronger colour scale, values inside cells, hatching for small samples.", beforeNote: "Pale colour scale; no values in the cells." },
   { view: "history", type: "UPGRADED", title: "Summit success", before: "#m1-success", after: "#m1-card-success", note: "One colour with a clear selection, plus a year view with a 95% band.", beforeNote: "Rust bars from 2000 on had no legend or explanation." },
@@ -52,5 +53,5 @@ window.CHANGE_NUMBERS = [
   ["Default plan estimate", "74.5%", "74.6%"],
   ["60+, no oxygen estimate", "0.9%", "2.8%"],
   ["Task T5 plan (40–49, no oxygen) estimate", "about 3%", "about 10%"],
-  ["Self-test checks", "23", "53"],
+  ["Self-test checks", "23", "59"],
 ];

@@ -112,7 +112,7 @@
         node.attr("opacity", (d) => (!id || near.has(d.id) ? 1 : .15));
         edge.attr("stroke-opacity", (d) => (!id ? .5 : d.source.id === id || d.target.id === id ? .95 : .04));
       };
-      node.on("mouseenter", (e, d) => focus(d.id)).on("mouseleave", () => focus(local.pinned))
+      node.on("mouseenter.focus", (e, d) => focus(d.id)).on("mouseleave.focus", () => focus(local.pinned))
         .on("click", (e, d) => { local.pinned = local.pinned === d.id ? null : d.id; focus(local.pinned); });
       focus(nodes.some((n) => n.id === local.pinned) ? local.pinned : null);
 
