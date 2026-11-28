@@ -82,11 +82,14 @@
         if (dom[0] === dom[1]) dom = [dom[0] - 1, dom[1] + 1];
         y[d.key] = d.scale().domain(dom).range([h - m.bottom, m.top]);
       });
-      const yOf = (d, r) => {
-        let v = d.get(r);
+      const valueOf = (d, r) => {
+        const v = d.get(r);
         if (v == null) return null;
-        if (d.key === "members") v = Math.max(1, v);
-        return y[d.key](v);
+        return d.key === "members" ? Math.max(1, v) : v;
+      };
+      const yOf = (d, r) => {
+        const v = valueOf(d, r);
+        return v == null ? null : y[d.key](v);
       };
       const lineGen = d3.line().defined((a) => a[1] != null);
       const pathOf = (r) => lineGen(dims.map((d) => [x(d.key), yOf(d, r)]));
@@ -97,10 +100,10 @@
 
       function refresh() {
         const active = Object.entries(local.brushes).filter(([k]) => dims.some((d) => d.key === k));
-        const selected = rows.filter((r) => active.every(([k, range]) => {
-          const d = dims.find((q) => q.key === k);
-          const py = yOf(d, r);
-          return py != null && py >= range[0] && py <= range[1];
+        // brushes are stored as data values, so they keep their meaning when the axes rescale
+        const selected = rows.filter((r) => active.every(([k, [lo, hi]]) => {
+          const v = valueOf(dims.find((q) => q.key === k), r);
+          return v != null && v >= lo && v <= hi;
         }));
         const set = new Set(selected);
         const faint = rows.length > 400 ? .14 : .28;
@@ -133,12 +136,19 @@
         const brush = d3.brushY().extent([[-13, m.top], [13, h - m.bottom]])
           .on("end", (event) => {
             if (!event.sourceEvent) return;
-            if (event.selection) local.brushes[d.key] = event.selection; else delete local.brushes[d.key];
+            if (event.selection) {
+              const [top, bottom] = event.selection;
+              local.brushes[d.key] = [y[d.key].invert(bottom), y[d.key].invert(top)];
+            } else delete local.brushes[d.key];
             refresh();
           });
         const gb = g.append("g").call(brush);
         gb.selectAll(".selection").attr("fill", COLORS.plan).attr("fill-opacity", .18).attr("stroke", COLORS.plan);
-        if (local.brushes[d.key]) gb.call(brush.move, local.brushes[d.key]);
+        const kept = local.brushes[d.key];
+        if (kept) {
+          const clampPx = (v) => Math.max(m.top, Math.min(h - m.bottom, y[d.key](v)));
+          gb.call(brush.move, [clampPx(kept[1]), clampPx(kept[0])]);
+        }
       });
       refresh();
     });

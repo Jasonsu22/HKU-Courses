@@ -99,7 +99,7 @@
         nodeSel.attr("opacity", (d) => (!id || near.has(d.id) ? 1 : .18));
         edgeSel.attr("stroke-opacity", (d) => (!id ? .85 : d.source === id || d.target === id ? 1 : .04));
       };
-      nodeSel.on("mouseenter", (e, d) => focus(d.id)).on("mouseleave", () => focus(local.pinned))
+      nodeSel.on("mouseenter.focus", (e, d) => focus(d.id)).on("mouseleave.focus", () => focus(local.pinned))
         .on("click", (e, d) => { local.pinned = local.pinned === d.id ? null : d.id; focus(local.pinned); });
       focus(local.pinned);
     });
@@ -109,27 +109,35 @@
   function drawMatrix() {
     const { nodes, links, base } = association(PD.live());
     const planIds = new Set(PD.ATTRS.filter((a) => a.plan(M3.profile)).map((a) => a.id));
-    const shown = local.scope === "plan" ? nodes : nodes;
+    // "My plan" keeps every column but only the rows for the plan's own choices,
+    // the matrix equivalent of showing only the links that touch the plan.
+    const rowNodes = local.scope === "plan" ? nodes.filter((n) => planIds.has(n.id)) : nodes;
+    const colNodes = nodes;
     const color = U.diverging(.35);
     const lookup = new Map();
     links.forEach((l) => { lookup.set(l.source + "|" + l.target, l); lookup.set(l.target + "|" + l.source, l); });
-    hint(`Same data as the network, without edge clutter. Colour shows summit share for members with both choices, against the ${fmt.pct(base.rate, 0)} average. A dark outline marks pairs at least ${d3.format(".1f")(local.lift)}× as common as chance. Pairs under ${MIN_PAIR} members are hatched.`);
+    hint(`Same data as the network, without edge clutter. ${local.scope === "plan" ? "Rows are your plan's choices. " : ""}Colour shows summit share for members with both choices, against the ${fmt.pct(base.rate, 0)} average. A dark outline marks pairs at least ${d3.format(".1f")(local.lift)}× as common as chance. Pairs under ${MIN_PAIR} members are hatched.`);
     const box = document.getElementById("m3-net");
     const size = Math.min(box.clientWidth, 720);
-    mount(box, Math.max(360, size), (svg, w) => {
+    mount(box, Math.max(local.scope === "plan" ? 240 : 360, local.scope === "plan" ? 150 + rowNodes.length * 30 : size), (svg, w) => {
       const left = w < 560 ? 104 : 134, top = w < 560 ? 90 : 112;
-      const s = Math.max(10, Math.min(30, (Math.min(w, 760) - left - 6) / shown.length));
+      const s = Math.max(10, Math.min(30, (Math.min(w, 760) - left - 6) / colNodes.length));
       const pattern = U.hatch(svg);
       const g = svg.append("g");
-      const order = shown.map((n) => n.id);
-      shown.forEach((n, i) => {
-        const on = planIds.has(n.id);
+      const rows = rowNodes.map((n) => n.id);
+      const order = colNodes.map((n) => n.id);
+      const label = (n) => { const on = planIds.has(n.id); return { w: on ? 700 : 400, c: on ? COLORS.plan : COLORS.ink }; };
+      rowNodes.forEach((n, i) => {
+        const l = label(n);
         g.append("text").attr("x", left - 6).attr("y", top + i * s + s / 2 + 3.5).attr("text-anchor", "end").attr("font-size", Math.min(11.5, s * .8))
-          .attr("font-weight", on ? 700 : 400).attr("fill", on ? COLORS.plan : COLORS.ink).text(n.a.label);
-        g.append("text").attr("transform", `translate(${left + i * s + s / 2 + 3},${top - 6}) rotate(-55)`).attr("font-size", Math.min(11.5, s * .8))
-          .attr("font-weight", on ? 700 : 400).attr("fill", on ? COLORS.plan : COLORS.ink).text(n.a.label);
+          .attr("font-weight", l.w).attr("fill", l.c).text(n.a.label);
       });
-      order.forEach((a, i) => order.forEach((b, j) => {
+      colNodes.forEach((n, i) => {
+        const l = label(n);
+        g.append("text").attr("transform", `translate(${left + i * s + s / 2 + 3},${top - 6}) rotate(-55)`).attr("font-size", Math.min(11.5, s * .8))
+          .attr("font-weight", l.w).attr("fill", l.c).text(n.a.label);
+      });
+      rows.forEach((a, i) => order.forEach((b, j) => {
         const l = lookup.get(a + "|" + b);
         if (!l) return;
         const sparse = l.n < MIN_PAIR;
@@ -139,7 +147,7 @@
         withTip(rect, `<strong>${l.s.a.label} + ${l.t.a.label}</strong><br>${fmt.int(l.n)} members · ${d3.format(".1f")(l.lift)}× as common as chance` +
           (l.n ? `<br>${fmt.int(l.k)} summited (${fmt.pct(l.rate, 0)})` : ""));
       }));
-      if (w > 880) U.gradientLegend(svg, left + s * shown.length + 30, top, 170, color, [-.35, .35], [[0, "−35 pts"], [.5, "average"], [1, "+35 pts"]]);
+      if (w > 880) U.gradientLegend(svg, left + s * colNodes.length + 30, top, 170, color, [-.35, .35], [[0, "−35 pts"], [.5, "average"], [1, "+35 pts"]]);
       else U.gradientLegend(svg, 4, 0, 90, color, [-.35, .35], [[0, "−"], [1, "+"]]);
     });
   }
